@@ -9,7 +9,8 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
 Scope now: **purchases in the iOS Simulator only** (local StoreKit file). Real sandbox purchases are in "Later".
 For a native SwiftUI app (no Expo), follow [references/runbook-native-ios.md](references/runbook-native-ios.md) instead.
 
-**Requires:** expo-ios (dev-client builds, Apple Team ID). Status: **beta — not yet validated end to end.**
+**Requires:** expo-ios (dev-client builds, Apple Team ID). Status: **beta** — onboarding and paywall flows validated on virtual-barber (2026-12);
+A/B tests (`adapty-skills:ab-tests`) and real sandbox purchases not validated yet.
 
 ## Rules (from the runbook; non-negotiable)
 

@@ -1,6 +1,6 @@
 ---
 name: expo-ios
-description: dev-infra platform module. iOS target for the Expo app — Apple Developer Program, Xcode/CocoaPods/fastlane toolchain on macOS, signing credentials via EAS, and a first development build. Use when adding iOS or when iOS builds/signing fail on setup issues.
+description: dev-infra platform module. iOS target for the Expo app — Apple Developer Program, Xcode/CocoaPods/fastlane toolchain on macOS, signing credentials via EAS, a first development build, and dev builds on a physical iPhone (device registration, ad hoc profile, local build, install). Use when adding iOS or when iOS builds/signing fail on setup issues.
 ---
 
 # Module: expo-ios
@@ -57,7 +57,35 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
    `xcrun simctl install booted <App>.app`. A dev-client build needs Metro (`npx expo start --dev-client`)
    and is opened with `xcrun simctl openurl booted "exp+<slug>://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"`;
    iOS then shows an "Open in <app>?" dialog that only a tap (user or Maestro) can confirm.
+7. **Physical iPhone** (needs steps 1 and 5; for manual testing on a real device) —
+   a. **Device ready** — Check: `xcrun devicectl list devices` shows it `available (paired)`, and
+      `xcrun devicectl device info details --device <id> | grep developerModeStatus` is `enabled`.
+      User: connect by USB, unlock, tap **Trust**; Settings → Privacy & Security → **Developer Mode** → on → restart.
+   b. **Registered with the team** — Check: `eas device:list --apple-team-id <team> --non-interactive` lists the
+      UDID (`hardwareProperties.udid` in `devicectl … info details`). Configure (user, separate terminal):
+      `eas device:create` (QR / link opened on the phone, or enter the UDID).
+   c. **Ad hoc profile contains the device** — the `development` profile is `distribution: internal`, so EAS signs it
+      ad hoc. Check: user runs `eas credentials --platform ios` → `development` and the screen lists the device under
+      *Provisioned devices*. Configure: same command → Build Credentials → **All: Set up all the required credentials**.
+      The bundle ID is not asked: it comes from the profile's `APP_VARIANT` (`<bundle>.dev`). Answer **reuse** to an
+      existing Distribution Certificate (Apple allows only a few per team; one cert can sign many apps).
+      A device registered later is added to the profile on the next `eas credentials` / `eas build`.
+   d. **Apple WWDR G3 intermediate** (signing on this Mac) — certificates issued since 2021 chain through WWDR **G3**;
+      without it `security find-identity -v` hides the identity and a local build fails in *Prepare credentials* with
+      "Distribution certificate with fingerprint … hasn't been imported successfully". Check:
+      `security find-certificate -a -c "Apple Worldwide Developer Relations" -p | openssl x509 -noout -subject` shows
+      `OU=G3` (the old G1 without OU expired in 2023). Configure (confirm the download first):
+      `curl -sSfLO https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer`, check it chains to Apple Root CA
+      (`openssl verify -CAfile <(security find-certificate -a -c "Apple Root CA" -p /System/Library/Keychains/SystemRootCertificates.keychain) <(openssl x509 -inform DER -in AppleWWDRCAG3.cer)`),
+      then `security import AppleWWDRCAG3.cer -k ~/Library/Keychains/login.keychain-db` (no sudo).
+   e. **Build locally** (still uses the credentials stored on EAS, so step 5 must be done; ~10–15 min):
+      `cd apps/mobile && eas build --local --platform ios --profile development --non-interactive --output <scratch>/app.ipa`
+      An `expo doctor` version-mismatch failure early in the log is not fatal; read the phase that actually failed.
+   f. **Install and run** — `xcrun devicectl device install app --device <id> <scratch>/app.ipa` (the CoreDevice
+      identifier from `devicectl list devices`, not the UDID). The phone reaches Metro over Wi-Fi (same network as the
+      Mac): `npx expo start --dev-client`, then scan Metro's QR code with the iPhone camera, or open the app and pick
+      the server; allow **Local Network** access when iOS asks.
 
 ## Done when
 
-The dev variant (`<bundle>.dev`) launches in the simulator; device build succeeds if step 1 is done.
+The dev variant (`<bundle>.dev`) launches in the simulator; device build installs and runs on a registered iPhone if step 1 is done.
