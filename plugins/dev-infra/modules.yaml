@@ -70,7 +70,7 @@ modules:
 
   - id: e2e-maestro
     kind: service
-    summary: Maestro end-to-end UI tests for the Expo app, locally and on runners
+    summary: Maestro end-to-end UI tests for the Expo app (simulator, emulator, Android phone), locally and on runners
     requires: [expo]
     status: beta
 
