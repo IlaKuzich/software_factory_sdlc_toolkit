@@ -1,6 +1,6 @@
 ---
 name: expo-ios
-description: dev-infra platform module. iOS target for the Expo app — Apple Developer Program, Xcode/CocoaPods/fastlane toolchain on macOS, signing credentials via EAS, a first development build, and dev builds on a physical iPhone (device registration, ad hoc profile, local build, install). Use when adding iOS or when iOS builds/signing fail on setup issues.
+description: dev-infra platform module. iOS target for the Expo app — Apple Developer Program, Xcode/CocoaPods/fastlane toolchain on macOS, signing credentials via EAS, a first development build, and dev builds on a physical iPhone (device registration, ad hoc profile, local build, install; free Personal Team fallback). Use when adding iOS or when iOS builds/signing fail on setup issues.
 ---
 
 # Module: expo-ios
@@ -85,7 +85,26 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
       identifier from `devicectl list devices`, not the UDID). The phone reaches Metro over Wi-Fi (same network as the
       Mac): `npx expo start --dev-client`, then scan Metro's QR code with the iPhone camera, or open the app and pick
       the server; allow **Local Network** access when iOS asks.
+   g. **Fallback: free Personal Team** (when the paid account can't sign in — e.g. Apple's 2FA can't reach a
+      device or SMS is refused — or for a throwaway test app). Status: **not validated yet**; WebDriverAgent
+      signing with a Personal Team is (see `e2e-maestro` references/appium-ios-device.md).
+      - User: Xcode → Settings → Accounts → **+** → any Apple ID (the one on the iPhone gets its 2FA code there) →
+        a *Personal Team* appears; select it → Manage Certificates → **+** → Apple Development (if none).
+        Team ID: `defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier` (`isFreeProvisioningTeam = 1`).
+      - Use a **new bundle ID** for it (e.g. `<bundle>.personal`, a separate `APP_VARIANT`): don't reuse a bundle ID
+        that belongs to another app or to the paid team — an App ID registered to one team can't be used by another,
+        so the paid team will need its own ID later anyway.
+      - EAS can't sign with a free team; build with Xcode signing instead: set `ios.appleTeamId` to the Personal Team
+        for that variant, then `APP_VARIANT=<variant> npx expo run:ios --device <udid>` (Expo CLI turns on automatic
+        signing, Xcode registers the App ID and device, builds, installs).
+      - User, first launch: Settings → General → VPN & Device Management → the developer app → **Trust**.
+      - Limits: the profile expires after **7 days** (rebuild and reinstall from the Mac), **3** such apps per device,
+        ~10 new App IDs per 7 days; capabilities that need the paid program (Push, Sign in with Apple, iCloud, …)
+        are unavailable — check Apple's *Supported capabilities* table. No TestFlight or App Store.
+      - Switching to the paid team later: change `appleTeamId` (and the bundle ID) for the variant and go through
+        steps 7b–7f.
+      Record the choice in DEVINFRA.md (variant, bundle ID, team) so the paid setup is not mistaken for done.
 
 ## Done when
 
-The dev variant (`<bundle>.dev`) launches in the simulator; device build installs and runs on a registered iPhone if step 1 is done.
+The dev variant (`<bundle>.dev`) launches in the simulator; device build installs and runs on a registered iPhone if step 1 is done (or on the Personal Team fallback, step 7g).
