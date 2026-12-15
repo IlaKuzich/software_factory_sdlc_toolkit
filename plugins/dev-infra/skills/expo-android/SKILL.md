@@ -20,17 +20,32 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
 
 ## Steps
 
-1. **JDK 17** — Check: `java -version` reports 17. Configure (macOS): `brew install --cask zulu@17`;
+1. **JDK 17** — Check: `java -version` reports 17. Configure (macOS, no sudo): `brew install openjdk@17`, then
+   `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home` (or `brew install --cask zulu@17`);
    (WSL/Ubuntu): `sudo apt install openjdk-17-jdk`.
 2. **Android SDK** — Check: `$ANDROID_HOME/platform-tools` and `$ANDROID_HOME/build-tools` exist.
-   macOS: User installs Android Studio (`brew install --cask android-studio`) and opens it once.
-   WSL: command-line tools + `sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"`.
-   Add `ANDROID_HOME` to the shell profile (and the runner's `.env`, see `runners`).
+   macOS without Android Studio: `brew install --cask android-commandlinetools`
+   (`ANDROID_HOME=/opt/homebrew/share/android-commandlinetools`); WSL: the command-line tools zip.
+   Packages — read the versions from the RN template (`node_modules/react-native/gradle/libs.versions.toml`:
+   compileSdk, buildTools, ndkVersion); for RN 0.86: `sdkmanager "platform-tools" "platforms;android-36"
+   "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"`.
+   User: accept the licenses in their own terminal (`sdkmanager --licenses`) — never pipe `yes`.
+   Add `ANDROID_HOME`, `ANDROID_SDK_ROOT` and `JAVA_HOME` to the shell profile (and the runner's `.env`, see `runners`).
+   The Android Studio route (`brew install --cask android-studio`, open once) also works and adds the emulator.
 3. **Keystore** — Check: `eas credentials --platform android` shows a keystore for the build profile.
-   Configure: EAS generates it on the first build; back it up via `eas credentials` (losing it blocks Play updates).
+   Configure: EAS generates it on the first build (even with `--non-interactive`: "Created keystore", stored on
+   Expo's servers); back it up via `eas credentials` (losing it blocks Play updates).
 4. **First build** — internal APK on the build machine:
-   `cd apps/mobile && eas build --local --platform android --profile development --non-interactive`.
-5. **Google Play** (if decided) — User: https://play.google.com/console/signup; create the app with the prod
+   `cd apps/mobile && eas build --local --platform android --profile development --non-interactive --output app.apk`.
+   Disk: the local build copies the monorepo to a temp dir and builds 4 ABIs — keep ≥15 GB free, or it fails in
+   `:app:packageDebug` with "No space left on device". For a phone-only dev build, build its ABI only:
+   `ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a eas build --local ...` (also much faster).
+   First Gradle run ~10 min; an `expo doctor` failure in the log is not fatal.
+5. **Physical phone** (if used) — Settings → About → tap *Build number* 7× → Developer options → **USB debugging**;
+   accept the RSA prompt; `adb devices` shows `device`. Install: `adb -s <serial> install -r app.apk`; reach Metro
+   on the Mac with `adb -s <serial> reverse tcp:8081 tcp:8081`. Samsung with Secure Folder: `pm list packages`
+   needs `--user 0`. Grant camera/microphone in the app's own prompt on the phone (the user, not a test).
+6. **Google Play** (if decided) — User: https://play.google.com/console/signup; create the app with the prod
    package name; for automated submit, a service account JSON key stored as an EAS secret.
 
 ## Done when
