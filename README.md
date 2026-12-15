@@ -50,12 +50,12 @@ manual parts (sign-ups, consoles, logins). Any module can also be run alone, e.g
 | `firebase` | platform | project per env, billing, Firestore, Auth, Functions, app registrations |
 | `expo` | platform | Expo app, EAS project, variants, EAS env vars |
 | `expo-ios` | platform | Apple Developer, Xcode toolchain, signing, first build, physical iPhone builds |
-| `expo-android` | platform | JDK/SDK, keystore, optional Google Play |
+| `expo-android` | platform | JDK/SDK (no Android Studio needed), keystore, physical phone, optional Google Play |
 | `web-nextjs` | platform | thin Next.js on Firebase App Hosting |
 | `ci-cd` | service | GitHub Actions: CI, deploys, mobile builds, Environments/secrets |
 | `runners` | service | self-hosted runners (Mac mini, Windows/WSL2) + health checks |
 | `e2e-playwright` | service | Playwright web E2E: local, PR checks, post-deploy smoke |
-| `e2e-maestro` | service (beta) | Maestro E2E flows on simulator, emulator or Android phone; locally and on runners |
+| `e2e-maestro` | service (beta) | Maestro E2E flows on simulator, emulator or Android phone, Appium on a physical iPhone; locally and on runners |
 | `monetization-adapty` | service (beta) | Adapty subscriptions: products, onboarding/paywall flows from specs, simulator purchases |
 | `artifacts` | service (planned) | shared packages / images storage |
 

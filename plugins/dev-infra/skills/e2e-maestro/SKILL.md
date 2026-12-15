@@ -1,6 +1,6 @@
 ---
 name: e2e-maestro
-description: dev-infra service module (beta). Maestro end-to-end UI tests for the Expo app — Maestro CLI + Java, flows in apps/mobile/.maestro, iOS simulator, Android emulator and physical Android targets (physical iPhones are not supported by Maestro), and running them locally or on the self-hosted runners. Use when adding E2E/UI tests or when Maestro runs fail on setup issues.
+description: dev-infra service module (beta). Maestro end-to-end UI tests for the Expo app — Maestro CLI + Java, flows in apps/mobile/.maestro, iOS simulator, Android emulator and physical Android targets (physical iPhones via an Appium script, since Maestro can't drive them), and running them locally or on the self-hosted runners. Use when adding E2E/UI tests or when Maestro runs fail on setup issues.
 ---
 
 # Module: e2e-maestro
@@ -26,8 +26,10 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
 3. **Target device** — `maestro list-devices` shows what Maestro can use; pick one with `maestro test --device <id>`.
    - iOS Simulator: `xcrun simctl list devices booted` has a device (boot one with `xcrun simctl boot "<name>"`).
    - **Physical iPhone: not supported** (Maestro 2.11–2.13 fails early with "Physical iOS devices are not yet
-     supported"; the hidden `maestro driver-setup` is incomplete). Run Maestro on the simulator, and test on the
-     iPhone by hand with the device build from `expo-ios` step 7. Recheck on Maestro upgrades (CHANGELOG.md).
+     supported"; the hidden `maestro driver-setup` is incomplete). Run Maestro on the simulator, and for the
+     iPhone add an Appium (XCUITest) script with the same checks — see
+     [references/appium-ios-device.md](references/appium-ios-device.md) — on the device build from `expo-ios`
+     step 7. Keep the Maestro flows. Recheck Maestro on upgrades (CHANGELOG.md).
    - Android emulator: `adb devices` lists it.
    - **Physical Android phone**: Settings → About → tap *Build number* 7× → Developer options → **USB debugging**
      on; connect, accept the RSA prompt; `adb devices` shows it as `device` (not `unauthorized`). Let it reach Metro
@@ -74,4 +76,4 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
 
 ## Done when
 
-`maestro test` passes the smoke flow on each selected platform.
+`maestro test` passes the smoke flow on each selected platform (Appium script for a physical iPhone).
