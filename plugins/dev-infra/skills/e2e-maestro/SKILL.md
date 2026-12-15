@@ -30,7 +30,10 @@ Steps run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrap/references/step-protocol.
      iPhone add an Appium (XCUITest) script with the same checks — see
      [references/appium-ios-device.md](references/appium-ios-device.md) — on the device build from `expo-ios`
      step 7. Keep the Maestro flows. Recheck Maestro on upgrades (CHANGELOG.md).
-   - Android emulator: `adb devices` lists it.
+   - Android emulator: `adb devices` lists it (setup: `expo-android` step 6). Run Maestro with `ANDROID_HOME` set
+     and `--device emulator-5554` when a phone is also connected. "Device … was requested, but it is not connected"
+     right after the adb server restarted (a phone shows `unauthorized` until re-accepted) went away on retry with
+     `ANDROID_HOME` exported.
    - **Physical Android phone**: Settings → About → tap *Build number* 7× → Developer options → **USB debugging**
      on; connect, accept the RSA prompt; `adb devices` shows it as `device` (not `unauthorized`). Let it reach Metro
      on the Mac with `adb reverse tcp:8081 tcp:8081`, so `DEV_SERVER=http://127.0.0.1:8081` works unchanged.
